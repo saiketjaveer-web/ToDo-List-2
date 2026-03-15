@@ -1,0 +1,167 @@
+*{
+    margin:0;
+    padding:0;
+    font-family:'Poppins',sans-serif;
+    box-sizing:border-box;
+}
+
+.container{
+    width:100%;
+    min-height:100vh;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    padding:10px;
+}
+
+/* Main card */
+
+.todoapp{
+    width:100%;
+    max-width:540px;
+    background:#ffffff;
+    margin:100px auto;
+    padding:40px 30px 70px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.todoapp h2{
+    color:#4b3ca7;
+    display:flex;
+    align-items:center;
+    margin-bottom:20px;
+    font-weight:600;
+}
+
+.todoapp h2 img{
+    width:30px;
+    margin-left:10px;
+}
+
+/* Input section */
+
+.row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#f1f3ff;
+    border-radius:30px;
+    padding-left:20px;
+    margin-bottom:25px;
+}
+
+input{
+    flex:1;
+    border:none;
+    outline:none;
+    background:transparent;
+    padding:12px;
+    font-size:16px;
+}
+
+/* Add button */
+
+button{
+    border:none;
+    outline:none;
+    padding:16px 45px;
+    background:linear-gradient(135deg,#ff7a18,#ff3c3c);
+    color:#fff;
+    font-size:16px;
+    cursor:pointer;
+    border-radius:40px;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+/* Tasks */
+
+ul li{
+    list-style:none;
+    font-size:17px;
+    padding:12px 8px 12px 50px;
+    user-select:none;
+    cursor:pointer;
+    position:relative;
+    transition:0.2s;
+    border-radius:8px;
+}
+
+ul li:hover{
+    background:#f5f6ff;
+}
+
+/* Checkbox */
+
+ul li::before{
+    content:"";
+    position:absolute;
+    height:28px;
+    width:28px;
+    border-radius:50%;
+    background-image:url(images/unchecked.png);
+    background-size:cover;
+    background-position:center;
+    top:12px;
+    left:8px;
+}
+
+ul li.ck{
+    color:#888;
+    text-decoration:line-through;
+}
+
+ul li.ck::before{
+    background-image:url(images/checked.jpeg);
+}
+
+/* Delete button */
+
+ul li span{
+    position:absolute;
+    right:5px;
+    top:5px;
+    width:35px;
+    height:35px;
+    font-size:20px;
+    color:#555;
+    line-height:35px;
+    text-align:center;
+    border-radius:50%;
+}
+
+ul li span:hover{
+    background:#e4e6ff;
+}
+.filters{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.filters button{
+    padding:8px 15px;
+    border:none;
+    border-radius:15px;
+    background:#6c63ff;
+    color:white;
+    cursor:pointer;
+}
+
+#taskCounter{
+    margin-bottom:15px;
+    font-size:14px;
+    color:#555;
+}
+
+.editBtn{
+    position:absolute;
+    right:50px;
+    top:6px;
+    border:none;
+    background:none;
+    cursor:pointer;
+    font-size:16px;
+}
