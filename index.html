@@ -1,42 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ToDo List</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks — Personal Productivity</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("todo_theme_v1");
+                var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+                var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+                document.documentElement.setAttribute("data-theme", theme);
+            } catch (e) {}
+        })();
+    </script>
 </head>
-
 <body>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="brand">
+                <span class="brand-logo" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                        <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
+                    </svg>
+                </span>
+                <div class="brand-text">
+                    <span class="brand-name">Taskflow</span>
+                    <span class="brand-date" id="currentDate"></span>
+                </div>
+            </div>
 
-<div class="container">
-    <div class="todoapp">
+            <div class="header-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="importBtn" title="Import tasks from JSON">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span>Import</span>
+                </button>
+                <input type="file" id="importFileInput" accept=".json,application/json" hidden>
 
-        <h2>To-Do List <img src="images/icon.png"></h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="exportBtn" title="Export tasks to JSON">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Export</span>
+                </button>
 
-        <div class="row">
-            <input type="text" id="ib" placeholder="Add a new task...">
-            <button onclick="addtask()">Add</button>
-        </div>
+                <button type="button" class="btn btn-icon" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+                    <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2"></path>
+                        <path d="M12 20v2"></path>
+                        <path d="m4.93 4.93 1.41 1.41"></path>
+                        <path d="m17.66 17.66 1.41 1.41"></path>
+                        <path d="M2 12h2"></path>
+                        <path d="M20 12h2"></path>
+                        <path d="m6.34 17.66-1.41 1.41"></path>
+                        <path d="m19.07 4.93-1.41 1.41"></path>
+                    </svg>
+                    <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
 
-        <button class="clearbtn" onclick="clearAll()">Clear All</button><br><br>
+        <main class="main-content">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <h1>Tasks</h1>
+                    <p class="task-counter" id="taskCounter">0 tasks remaining</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-danger-subtle btn-sm" id="clearAllBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span>Clear All</span>
+                </button>
+            </div>
 
-        <!-- FILTER BUTTONS -->
-        <div class="filters">
-            <button onclick="filterTasks('all')">All</button>
-            <button onclick="filterTasks('pending')">Pending</button>
-            <button onclick="filterTasks('completed')">Completed</button>
-        </div>
+            <!-- Task Creation Area -->
+            <form class="composer-card" id="taskForm" novalidate>
+                <div class="composer-primary">
+                    <input
+                        type="text"
+                        id="ib"
+                        class="composer-input"
+                        placeholder="Add a task..."
+                        autocomplete="off"
+                        maxlength="180"
+                        aria-label="New task title"
+                    >
+                    <button type="submit" class="btn btn-primary" id="addBtn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Add Task</span>
+                    </button>
+                </div>
 
-        <!-- TASK COUNTER -->
-        <p id="taskCounter">0 tasks remaining</p>
+                <div class="composer-meta">
+                    <label class="meta-field" for="priorityInput">
+                        <span class="meta-label">Priority</span>
+                        <select id="priorityInput" class="control-select">
+                            <option value="high">High</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </label>
 
-        <ul id="lc"></ul>
+                    <label class="meta-field" for="categoryInput">
+                        <span class="meta-label">Category</span>
+                        <input
+                            type="text"
+                            id="categoryInput"
+                            class="control-input"
+                            list="categorySuggestions"
+                            placeholder="e.g. Work"
+                            maxlength="24"
+                            autocomplete="off"
+                        >
+                        <datalist id="categorySuggestions">
+                            <option value="Work"></option>
+                            <option value="Personal"></option>
+                            <option value="Study"></option>
+                            <option value="Health"></option>
+                            <option value="Finance"></option>
+                        </datalist>
+                    </label>
 
+                    <label class="meta-field" for="dueDateInput">
+                        <span class="meta-label">Due Date</span>
+                        <input type="date" id="dueDateInput" class="control-input">
+                    </label>
+                </div>
+
+                <p class="form-error" id="formError" role="alert" hidden></p>
+            </form>
+
+            <!-- Search, Filter & Sort Toolbar -->
+            <section class="toolbar" aria-label="Filter and search tasks">
+                <div class="search-box">
+                    <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        type="search"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="Search tasks by title, tag, or priority..."
+                        autocomplete="off"
+                        aria-label="Search tasks"
+                    >
+                    <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="toolbar-controls">
+                    <div class="filters" role="group" aria-label="Status filter">
+                        <button type="button" class="filter-tab is-active" data-filter="all" aria-pressed="true">All</button>
+                        <button type="button" class="filter-tab" data-filter="pending" aria-pressed="false">Pending</button>
+                        <button type="button" class="filter-tab" data-filter="completed" aria-pressed="false">Completed</button>
+                    </div>
+
+                    <div class="toolbar-selects">
+                        <select id="priorityFilter" class="control-select control-select-sm" aria-label="Filter by priority">
+                            <option value="all">All Priorities</option>
+                            <option value="high">High Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="low">Low Priority</option>
+                        </select>
+
+                        <select id="categoryFilter" class="control-select control-select-sm" aria-label="Filter by category">
+                            <option value="all">All Categories</option>
+                        </select>
+
+                        <select id="sortSelect" class="control-select control-select-sm" aria-label="Sort tasks">
+                            <option value="manual">Manual Order</option>
+                            <option value="priority-desc">Priority: High → Low</option>
+                            <option value="priority-asc">Priority: Low → High</option>
+                            <option value="due-asc">Due Date: Earliest</option>
+                            <option value="category-asc">Category: A → Z</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task List -->
+            <section class="task-list-container" aria-label="Task list">
+                <ul id="lc" class="task-list"></ul>
+
+                <div class="empty-state" id="emptyState" hidden>
+                    <div class="empty-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 11l3 3L22 4"></path>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                        </svg>
+                    </div>
+                    <p class="empty-title" id="emptyTitle">No tasks yet</p>
+                    <p class="empty-subtitle" id="emptySubtitle">Add your first task above to get organized.</p>
+                    <button type="button" class="btn btn-ghost btn-sm" id="resetFiltersBtn" hidden>Reset filters</button>
+                </div>
+            </section>
+        </main>
     </div>
-</div>
 
-<script src="script.js"></script>
+    <!-- Status Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+    <!-- Confirmation Modal -->
+    <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+        <div class="modal-card">
+            <h2 class="modal-title" id="modalTitle">Confirm Action</h2>
+            <p class="modal-message" id="modalMessage"></p>
+            <div class="modal-actions" id="modalActions"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
